@@ -4,63 +4,117 @@
   <meta charset="UTF-8">
   <title>Formateador de JSON</title>
   <style>
+    /* Estructura original de ancho completo */
     body { font-family: Arial, sans-serif; padding: 20px; }
-    textarea { width: 100%; height: 200px; margin-bottom: 10px; font-family: monospace; }
-    pre { background: #f0f0f0; padding: 10px; white-space: pre-wrap; border: 1px solid #ccc; }
-    .error { color: red; }
-    .buttons { margin-bottom: 15px; }
-    button { padding: 10px 15px; cursor: pointer; margin-right: 5px; }
+    textarea { width: 100%; height: 200px; margin-bottom: 10px; font-family: monospace; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; padding: 10px; }
+    
+    /* Contenedor para el título de Resultado y el botón Copy alineados */
+    .resultado-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      margin-bottom: 5px;
+    }
+
+    pre { background: #f0f0f0; padding: 15px; white-space: pre-wrap; border: 1px solid #ccc; min-height: 50px; word-break: break-all; margin: 0; border-radius: 4px; }
+    
+    .error { color: red; margin-top: 10px; font-weight: bold; }
+    .buttons { margin-bottom: 15px; display: flex; gap: 8px; }
+
+    /* --- ESTILO DE LOS BOTONES --- */
+    button { 
+      padding: 10px 20px; 
+      cursor: pointer; 
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-weight: bold;
+      transition: all 0.2s;
+      font-size: 14px;
+    }
+
+    .btn-action {
+      background-color: #ffffff;
+      color: #374151;
+    }
+    .btn-action:hover {
+      background-color: #f3f4f6;
+      border-color: #9ca3af;
+    }
+
+    /* Botón Copiar */
+    .btn-copy-icon {
+      background: none;
+      border: none;
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      transition: background 0.2s;
+      cursor: pointer;
+    }
+    .btn-copy-icon:hover { background-color: #e2e8f0; }
+    
+    .icon-svg { fill: #64748b; width: 20px; height: 20px; }
+    .btn-copy-icon.success .icon-svg { fill: #2ecc71; }
   </style>
 </head>
 <body>
 
-
   <h1>Formateador de JSON</h1>
 
-
   <textarea id="jsonInput" placeholder="Pega aquí tu JSON..."></textarea>
+  
   <div class="buttons">
-    <button onclick="procesarJSON(true)">Formatear</button>
-    <button onclick="procesarJSON(false)">Comprimir</button>
+    <button class="btn-action" onclick="procesarJSON(true)">Formatear</button>
+    <button class="btn-action" onclick="procesarJSON(false)">Comprimir</button>
   </div>
 
-
-  <h3>Resultado:</h3>
+  <div class="resultado-header">
+    <h3 style="margin: 0;">Resultado:</h3>
+    <button id="btnCopiar" class="btn-copy-icon" onclick="copiarResultado()" title="Copiar al portapapeles">
+      <svg class="icon-svg" viewBox="0 0 24 24">
+        <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z"/>
+      </svg>
+    </button>
+  </div>
+  
   <pre id="resultado"></pre>
-  <div id="error" class="error"></div>
 
+  <div id="error" class="error"></div>
 
   <script>
     function procesarJSON(expandir) {
       const entrada = document.getElementById('jsonInput').value;
       const salida = document.getElementById('resultado');
       const errorDiv = document.getElementById('error');
-      
       try {
         if (!entrada.trim()) throw new Error("El campo está vacío");
-        
         const json = JSON.parse(entrada);
-        
-        // Si expandir es true, usa 2 espacios. Si es false, no usa espacios (comprime).
-        const resultado = expandir 
-          ? JSON.stringify(json, null, 2) 
-          : JSON.stringify(json);
-        
-        salida.textContent = resultado;
+        salida.textContent = expandir ? JSON.stringify(json, null, 2) : JSON.stringify(json);
         errorDiv.textContent = '';
       } catch (e) {
         salida.textContent = '';
         errorDiv.textContent = '❌ JSON inválido: ' + e.message;
       }
     }
-  </script>
 
+    async function copiarResultado() {
+      const texto = document.getElementById('resultado').textContent;
+      const btn = document.getElementById('btnCopiar');
+      if (!texto) return;
+      try {
+        await navigator.clipboard.writeText(texto);
+        
+        btn.classList.add('success');
+        
+        setTimeout(() => {
+          btn.classList.remove('success');
+        }, 1500);
+      } catch (err) { console.error(err); }
+    }
+  </script>
 
 </body>
 </html>
-
-
-
-
-
-
